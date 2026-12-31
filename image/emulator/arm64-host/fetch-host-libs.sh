@@ -47,8 +47,9 @@ for section in OS everything; do
     curl -fsSL --retry 3 -o "$listing" "$repo/$section/aarch64/Packages/"
     for package in "${packages[@]}"; do
         grep -q "/$package-[0-9]" "$wanted" && continue
+        # Not every package is in every repository section; an empty result is fine here.
         file=$(grep -o -E "href=\"$package-[0-9][^\"]+\.rpm\"" "$listing" | grep -v -E 'i686|\.src\.rpm' \
-            | sort -V | tail -n 1 | sed -E 's/href="(.*)"/\1/')
+            | sort -V | tail -n 1 | sed -E 's/href="(.*)"/\1/' || true)
         [ -n "$file" ] && echo "$section/aarch64/Packages/$file" >> "$wanted"
     done
 done

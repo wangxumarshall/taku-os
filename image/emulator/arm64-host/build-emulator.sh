@@ -49,7 +49,9 @@ fi
 make_wrapper() {   # name, program, extra arguments...
     local name=$1 program=$2
     shift 2
-    { echo '#!/bin/sh'; printf 'exec %q' "$program"; printf ' %q' "$@"; echo ' "$@"'; } > "$native/aarch64-linux-gnu-$name"
+    { echo '#!/bin/sh'; printf 'exec %q' "$program"
+      if [ $# -gt 0 ]; then printf ' %q' "$@"; fi
+      echo ' "$@"'; } > "$native/aarch64-linux-gnu-$name"
     chmod +x "$native/aarch64-linux-gnu-$name"
 }
 for name in cc gcc clang; do make_wrapper "$name" "${tool[gcc]}" "${compiler_flags[@]}"; done
