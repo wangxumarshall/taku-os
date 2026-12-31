@@ -18,7 +18,7 @@ repo=${TAKU_ARM64_RPM_REPO:-https://repo.openeuler.org/openEuler-24.03-LTS-SP3}
 sysroot=$TAKU_ARM64_LIBS/sysroot
 downloads=$TAKU_ARM64_DIR/downloads/rpms
 
-packages=(
+x11_packages=(
     libX11-devel libX11 libxcb-devel libXau-devel libXdmcp-devel xorg-x11-proto-devel
     libXcursor-devel libXi-devel libXrandr-devel libXcomposite-devel libXdamage-devel
     libXfixes-devel libXext-devel libXrender-devel libxkbcommon-devel libxkbfile-devel
@@ -28,11 +28,15 @@ packages=(
     libxkbcommon-x11-devel libICE-devel libSM-devel wayland-devel libdrm-devel
     mesa-libEGL-devel mesa-libGL-devel
 )
-
+packages=("${x11_packages[@]}")
 if [ -f /usr/include/X11/Xlib.h ] && [ -f /usr/include/xkbcommon/xkbcommon.h ]; then
-    echo "The X11 development files are installed on this system; nothing to fetch."
-    exit 0
+    echo "The X11 development files are installed on this system; only the memory allocator is fetched."
+    packages=()
 fi
+# An allocator that takes its memory as separate mappings. The emulator needs it on hosts that
+# forbid running code from ordinary heap memory (see install-emulator.sh).
+packages+=(jemalloc)
+
 for tool in curl rpm2cpio cpio; do
     command -v "$tool" >/dev/null || { echo "$tool is needed to unpack the packages." >&2; exit 1; }
 done
@@ -62,5 +66,6 @@ while read -r package; do
     echo "unpacked $name"
 done < "$wanted"
 
-test -f "$sysroot/usr/include/X11/Xlib.h"
+test -f "$sysroot/usr/include/X11/Xlib.h" || [ -f /usr/include/X11/Xlib.h ]
+test -f "$sysroot/usr/lib64/libjemalloc.so.2"
 echo "Host libraries ready under $sysroot"
