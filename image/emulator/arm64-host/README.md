@@ -17,12 +17,18 @@ CMake 3.27.9, Ninja 1.11.1, Python 3.11), on 2026-12-30 and 2026-12-31.
 - **The emulator runs without a window.** Started with `start-emulator.sh`, it reads the image and
   the device configuration, keeps running, and opens its console and adb ports. Android Debug Bridge
   reaches it through an SSH tunnel and reports the device properties of the image.
-- **Booting an image to completion is not verified.** With the nightly build of 2026-12-29 (Taku OS
-  1.4.5), Android starts, but its system service crashes again and again during startup because the
-  system asks for a feature flag that the image does not define
+- **A Taku OS image boots to completion.** With the nightly build of 2026-12-27 (Taku OS 1.4.4,
+  build `20261227181246`), Android finished booting in under a minute. The setup wizard ran through
+  to the Taku home screen, and the broker, display, model gateway and other Taku services were
+  running. The screen was shown and operated from a Windows computer with `windows-display.ps1`.
+- **Not every image boots.** With the nightly build of 2026-12-29 (Taku OS 1.4.5), Android starts,
+  but its system service crashes again and again during startup because the system asks for a
+  feature flag that the image does not define
   (`android.security.aapm_feature_disable_insecure_wifi_autojoin`). The boot never finishes. The
   error is raised by the Android system service itself, which points to a defect of that image rather
   than of the emulator; the same image has not been run elsewhere to confirm this.
+- **Not verified:** the agent features of Taku OS, which need a model account that only the owner
+  of the device can sign in to.
 
 ## Requirements
 
@@ -61,6 +67,13 @@ adb -s 127.0.0.1:5581 shell getprop sys.boot_completed
 ```
 
 To stop the emulator, end the process named `qemu-system-aarch64-headless` on the host.
+
+On a Windows computer, `windows-display.ps1` opens the tunnel, connects adb and shows the screen of
+the emulator in a window that keyboard and mouse can control. It needs `adb` and `scrcpy`:
+
+```powershell
+.\windows-display.ps1 -Target user@host -WithAudio -Adb C:\platform-tools\adb.exe -Scrcpy C:\scrcpy\scrcpy.exe
+```
 
 With a mirror of the Android sources, which avoids going through the source server:
 
