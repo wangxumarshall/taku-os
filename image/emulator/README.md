@@ -98,6 +98,12 @@ fresh OverlayFS upper over the pinned source and runs `build.sh` without network
 `TAKU_EMULATOR_ARCH=x86_64` no Google mounts are needed; ARM64 with Google apps requires
 `TAKU_GAPPS_DIR` and `TAKU_GOOGLE_APPS_DIR`.
 
+### ARM64 Linux hosts
+
+The Android SDK publishes no emulator for ARM64 Linux hosts. The scripts in
+[`arm64-host/`](arm64-host/README.md) build the emulator on such a host from the emulator's own
+source; see the [README there](arm64-host/README.md) for what is verified.
+
 ```sh
 run=/mnt/taku-build/runs/emulator-x86_64-<commit>-<date>   # contains input/ (sealed snapshot)
 sudo env TAKU_RUN=$run TAKU_EMULATOR_ARCH=x86_64 TAKU_EMULATOR_BUILD_NUMBER=$(date -u +%Y%m%d%H%M%S) \
